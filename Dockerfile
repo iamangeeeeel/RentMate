@@ -1,16 +1,19 @@
 FROM node:22-alpine
 
 ENV NODE_ENV=production
-ENV PORT=5173
+ENV PORT=5181
 
 WORKDIR /app
 
-COPY package.json ./
-COPY server.js ./
-COPY RentMate/ ./RentMate/
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+COPY src/ ./src/
+COPY database/ ./database/
+COPY public/ ./public/
 
 USER node
 
-EXPOSE 5173
+EXPOSE 5181
 
-CMD ["node", "server.js"]
+CMD ["node", "src/server.js"]

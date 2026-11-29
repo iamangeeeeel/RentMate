@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentMate | Boarding House Finder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+
+    <header class="site-header">
+        <a class="logo" href="#rooms" data-view-target="rooms">Rent<span>Mate</span></a>
+
+        <nav aria-label="Primary navigation">
+            <a href="#rooms" data-view-target="rooms">Find a Room</a>
+            <a href="#owner" data-view-target="owners">For Owners</a>
+            <a href="#studentDashboard" data-view-target="student">Student Dashboard</a>
+            <a href="#adminDashboard" data-view-target="admin">Admin</a>
+        </nav>
+
+        <button class="nav-button" id="accountButton" type="button">
+      Login
+    </button>
+    </header>
+
+    <main>
+
+
+        <section class="hero" data-view="rooms">
+            <div class="hero-copy">
+                <p class="eyebrow">YOUR NEXT PLACE STARTS HERE</p>
+
+                <h1>Find a place<br>that feels like <span>home.</span></h1>
+
+                <p class="hero-description">
+                    Discover boarding houses near your school or workplace. Simple, convenient, and student-friendly.
+                </p>
+
+                <a class="primary-button" href="#rooms" data-view-target="rooms">Explore Rooms</a>
+            </div>
+
+            <div class="hero-card">
+                <div class="hero-icon">⌂</div>
+
+                <p class="hero-card-title">A better way to find your stay</p>
+
+                <p class="muted">
+                    Browse available rooms and contact the owner directly.
+                </p>
+
+                <div class="mini-stats">
+                    <strong>Easy search</strong>
+                    <strong>Local listings</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEARCH PANEL -->
+        <section class="search-panel" aria-label="Search boarding houses" data-view="rooms">
+
+            <div class="field">
+                <label for="locationSearch">Location</label>
+                <input id="locationSearch" type="text" placeholder="e.g. Mamburao, Occidental Mindoro">
+            </div>
+
+            <div class="field">
+                <label for="typeFilter">Room type</label>
+                <select id="typeFilter">
+          <option value="">All room types</option>
+          <option>Solo</option>
+          <option>Shared</option>
+          <option>Bedspace</option>
+        </select>
+            </div>
+
+            <button class="primary-button search-button" id="searchButton" type="button">
+        Search
+      </button>
+
+        </section>
+
+        <!-- ROOM LISTINGS -->
+        <section class="section" id="rooms" data-view="rooms">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">AVAILABLE LISTINGS</p>
+                    <h2>Find your room</h2>
+                </div>
+
+                <p class="muted" id="resultCount" aria-live="polite"></p>
+            </div>
+
+            <div class="room-grid" id="roomGrid"></div>
+
+            <p class="empty-state hidden" id="emptyState">
+                No rooms found. Try another location or room type.
+            </p>
+
+        </section>
+
+        <!-- OWNER SECTION -->
+        <section class="owner-section view-hidden" id="owner" data-view="owners">
+
+            <div class="owner-intro">
+                <p class="eyebrow">FOR BOARDING HOUSE OWNERS</p>
+
+                <h2>Have a room to rent?</h2>
+
+                <p class="muted">
+                    Add your available room to RentMate so students can discover your listing.
+                </p>
+
+                <div class="owner-note">
+                    Your listing will appear on this page in this browser.
+                </div>
+            </div>
+
+            <!-- ADD LISTING FORM -->
+            <form id="listingForm" class="listing-form">
+
+                <h3>Add a boarding house</h3>
+
+                <label for="roomName">Boarding house name</label>
+                <input id="roomName" name="roomName" required maxlength="60" placeholder="e.g. Mamburao Boarding House">
+
+                <div class="form-row">
+
+                    <div>
+                        <label for="roomLocation">Location</label>
+                        <input id="roomLocation" name="roomLocation" required placeholder="e.g. Mamburao, Occidental Mindoro">
+                    </div>
+
+                    <div>
+                        <label for="roomPrice">Monthly rent (₱)</label>
+                        <input id="roomPrice" name="roomPrice" type="number" min="1" required placeholder="2500">
+                    </div>
+
+                </div>
+
+                <div class="form-row">
+
+                    <div>
+                        <label for="roomType">Room type</label>
+                        <select id="roomType" name="roomType" required>
+              <option value="">Choose one</option>
+              <option>Solo</option>
+              <option>Shared</option>
+              <option>Bedspace</option>
+            </select>
+                    </div>
+
+                    <div>
+                        <label for="roomContact">Contact number</label>
+                        <input id="roomContact" name="roomContact" required placeholder="09559557755">
+                    </div>
+
+                </div>
+
+                <label for="roomDescription">Description</label>
+
+                <textarea id="roomDescription" name="roomDescription" rows="3" maxlength="240" placeholder="Describe the room and its facilities..."></textarea>
+
+                <button class="primary-button" type="submit">
+          Add Listing
+        </button>
+
+                <p class="form-message" id="formMessage" aria-live="polite"></p>
+
+            </form>
+
+        </section>
+
+        <!-- STUDENT DASHBOARD -->
+        <section class="section dashboard-section view-hidden" id="studentDashboard" data-view="student">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">STUDENT ACCOUNT</p>
+                    <h2>Student Dashboard</h2>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+
+                <h3>Welcome, Student!</h3>
+
+                <p>
+                    Manage your room bookings and payment transactions here.
+                </p>
+
+                <div class="dashboard-stats">
+
+                    <div class="stat-card">
+                        <h3 id="studentBookingCount">0</h3>
+                        <p>My Bookings</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3 id="studentPendingCount">0</h3>
+                        <p>Pending Payments</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3 id="studentApprovedCount">0</h3>
+                        <p>Approved Bookings</p>
+                    </div>
+
+                </div>
+
+                <h3>My Bookings</h3>
+
+                <div id="studentBookingList">
+                    <p>No bookings available.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PAYMENT SECTION -->
+        <section class="section payment-section view-hidden" id="payment" data-view="student">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PAYMENT TRANSACTIONS</p>
+                    <h2>My Payments</h2>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+
+                <h3>Payment Information</h3>
+
+                <p>
+                    Submit your payment details after booking a boarding house.
+                </p>
+
+                <form id="paymentForm">
+
+                    <div class="form-row">
+
+                        <div>
+                            <label for="paymentBooking">Booking</label>
+                            <select id="paymentBooking" required>
+                <option value="">Select your booking</option>
+              </select>
+                        </div>
+
+                        <div>
+                            <label for="paymentAmount">Payment Amount (₱)</label>
+                            <input type="number" id="paymentAmount" min="1" required placeholder="Enter amount">
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div>
+                            <label for="paymentMethod">Payment Method</label>
+                            <select id="paymentMethod" required>
+                <option value="">Select payment method</option>
+                <option>GCash</option>
+                <option>Cash</option>
+              </select>
+                        </div>
+                        <div>
+                            <label for="paymentReference">Reference Number</label>
+                            <input type="text" id="paymentReference" required placeholder="Enter reference number">
+                        </div>
+
+                    </div>
+
+                    <button class="primary-button" type="submit">
+            Submit Payment
+          </button>
+
+                    <p id="paymentMessage" class="form-message" aria-live="polite"></p>
+
+                </form>
+
+                <h3>Payment History</h3>
+
+                <div id="paymentHistory">
+                    <p>No payment transactions yet.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ADMIN DASHBOARD -->
+        <section class="section admin-section view-hidden" id="adminDashboard" data-view="admin">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SYSTEM MANAGEMENT</p>
+                    <h2>Admin Dashboard</h2>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+
+                <h3>Welcome, Administrator!</h3>
+
+                <p>
+                    Manage boarding house listings, student bookings, and payments.
+                </p>
+
+                <!-- ADMIN STATISTICS -->
+                <div class="dashboard-stats">
+
+                    <div class="stat-card">
+                        <h3 id="adminStudentCount">0</h3>
+                        <p>Registered Students</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3 id="adminRoomCount">0</h3>
+                        <p>Boarding Houses</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3 id="adminBookingCount">0</h3>
+                        <p>Total Bookings</p>
+                    </div>
+
+                </div>
+
+                <!-- MANAGE ROOMS -->
+                <h3>Manage Boarding Houses</h3>
+
+                <div id="adminRoomList">
+                    <p>No boarding house listings.</p>
+                </div>
+
+                <!-- MANAGE STUDENTS -->
+                <h3>Registered Students</h3>
+
+                <div id="adminStudentList">
+                    <p>No registered students.</p>
+                </div>
+
+                <!-- MANAGE BOOKINGS -->
+                <h3>Student Bookings</h3>
+
+                <div id="adminBookingList">
+                    <p>No student bookings yet.</p>
+                </div>
+
+                <!-- VERIFY PAYMENTS -->
+                <h3>Payment Verification</h3>
+
+                <div id="adminPaymentList">
+                    <p>No payment transactions yet.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+
+        <a class="logo" href="#rooms" data-view-target="rooms">Rent<span>Mate</span></a>
+
+        <p>Helping students find a place to stay.</p>
+
+        <small>© 2026 RentMate.</small>
+
+    </footer>
+
+    <!-- LOGIN AND REGISTER MODAL -->
+    <div class="modal hidden" id="accountModal" role="dialog" aria-modal="true" aria-label="Account">
+
+        <div class="modal-content">
+
+            <button class="close-button" id="closeAccount" type="button" aria-label="Close">
+        ×
+      </button>
+
+            <div id="accountContent"></div>
+
+        </div>
+
+    </div>
+
+    <!-- ROOM DETAILS MODAL -->
+    <div class="modal hidden" id="roomModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+        <div class="modal-content">
+
+            <button class="close-button" id="closeModal" aria-label="Close" type="button">
+        ×
+      </button>
+
+            <p class="eyebrow">ROOM DETAILS</p>
+
+            <h2 id="modalTitle"></h2>
+
+            <p id="modalLocation" class="muted"></p>
+
+            <p class="modal-price" id="modalPrice"></p>
+
+            <p>
+                <strong>Room type:</strong>
+                <span id="modalType"></span>
+            </p>
+
+            <p id="modalDescription"></p>
+
+            <p>
+                <strong>Contact owner:</strong>
+                <span id="modalContact"></span>
+            </p>
+
+            <button class="primary-button" id="copyContact" type="button">
+        Copy Contact Number
+      </button>
+
+            <button class="primary-button" id="bookRoomButton" type="button">
+        Book This Room
+      </button>
+
+            <p class="form-message" id="copyMessage" aria-live="polite"></p>
+
+        </div>
+
+    </div>
+
+    <!-- DASHBOARD MODAL -->
+    <div class="modal hidden" id="dashboardModal" role="dialog" aria-modal="true" aria-label="User Dashboard">
+
+        <div class="modal-content dashboard-modal-content">
+
+            <button class="close-button" id="closeDashboard" type="button" aria-label="Close">
+        ×
+      </button>
+
+            <div id="dashboardContent">
+                <!-- Student or Admin Dashboard will be displayed here -->
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
