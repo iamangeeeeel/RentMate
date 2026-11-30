@@ -38,6 +38,9 @@ function money(value) {
 }
 
 function setActiveView(view) {
+    if (view === "student" && (!currentUser || currentUser.role !== "student")) view = "rooms";
+    if (view === "admin" && (!currentUser || currentUser.role !== "admin")) view = "rooms";
+
     document.querySelectorAll("main > section[data-view]").forEach(section => {
         section.classList.toggle("view-hidden", section.dataset.view !== view);
     });
@@ -70,6 +73,20 @@ document.querySelectorAll("[data-view-target]").forEach(link => {
         event.preventDefault();
         const view = link.dataset.viewTarget;
         const hash = link.getAttribute("href");
+        if (view === "student" || view === "admin") {
+            if (!currentUser) {
+                $("accountModal").classList.remove("hidden");
+                showLogin();
+                return;
+            }
+            if ((view === "admin") !== (currentUser.role === "admin")) {
+                showRequestError(new Error("You do not have permission to view this dashboard."));
+                return;
+            }
+            if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+            dashboard().catch(showRequestError);
+            return;
+        }
         if (window.location.hash !== hash) window.history.pushState(null, "", hash);
         setActiveView(view);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -148,6 +165,8 @@ $("accountButton").onclick = () => {
 };
 
 $("closeAccount").onclick = () => $("accountModal").classList.add("hidden");
+$("studentLogoutButton").addEventListener("click", logout);
+$("adminLogoutButton").addEventListener("click", logout);
 
 function showLogin(registrationMessage = "") {
     $("accountContent").innerHTML = `
@@ -240,46 +259,79 @@ async function refreshUserData() {
 async function dashboard() {
     if (!currentUser) return;
     await refreshUserData();
-    $("dashboardModal").classList.remove("hidden");
 
     if (currentUser.role === "student") {
-        $("dashboardContent").innerHTML = `
-            <h2>Student Dashboard</h2>
-            <p>Welcome, ${escapeHtml(currentUser.name)}!</p>
-            <h3>My Bookings</h3>
-            ${bookings.map(booking => `
-                <p>${escapeHtml(booking.room)} - ${escapeHtml(booking.status)}</p>
+        setActiveView("student");
+        $("studentDashboard").querySelector(".dashboard-card > h3").textContent =
+            `Welcome, ${currentUser.name}!`;
+        $("studentBookingCount").textContent = bookings.length;
+        $("studentPendingCount").textContent =
+            bookings.filter(booking => booking.payment === "Pending Verification").length;
+        $("studentApprovedCount").textContent =
+            bookings.filter(booking => booking.status === "Approved").length;
+        $("studentBookingList").innerHTML = bookings.map(booking => `
+            <article>
+                <strong>${escapeHtml(booking.room)}</strong>
+                <p>Status: ${escapeHtml(booking.status)}</p>
                 <p>Payment: ${escapeHtml(booking.payment)}</p>
                 ${booking.status !== "Rejected" && booking.payment === "Not Paid"
-                    ? `<button class="primary-button" onclick="pay(${Number(booking.id)})">Pay Now</button>` : ""}
-            `).join("") || "No bookings yet."}
-            <button class="primary-button" onclick="logout()">Logout</button>`;
+                    ? `<button class="primary-button" type="button" data-action="pay" data-id="${Number(booking.id)}">Pay Now</button>` : ""}
+            </article>
+        `).join("") || "<p>No bookings available.</p>";
+        $("paymentHistory").innerHTML = payments.map(payment => `
+            <article>
+                <strong>${money(payment.amount)} - ${escapeHtml(payment.status)}</strong>
+                <p>${escapeHtml(payment.method)} · Reference: ${escapeHtml(payment.reference)}</p>
+            </article>
+        `).join("") || "<p>No payment transactions yet.</p>";
         return;
     }
 
-    $("dashboardContent").innerHTML = `
-        <h2>Admin Dashboard</h2>
-        <p>Welcome, ${escapeHtml(currentUser.name)}!</p>
-        <p>Students: ${users.length}</p>
-        <p>Rooms: ${rooms.length}</p>
-        <p>Bookings: ${bookings.length}</p>
-        <h3>Bookings</h3>
-        ${bookings.map(booking => `
-            <p>${escapeHtml(booking.room)} - ${escapeHtml(booking.name)} - ${escapeHtml(booking.status)}</p>
+    setActiveView("admin");
+    $("adminDashboard").querySelector(".dashboard-card > h3").textContent =
+        `Welcome, ${currentUser.name}!`;
+    $("adminStudentCount").textContent = users.length;
+    $("adminRoomCount").textContent = rooms.length;
+    $("adminBookingCount").textContent = bookings.length;
+    $("adminRoomList").innerHTML = rooms.map(room => `
+        <article><strong>${escapeHtml(room.name)}</strong><p>${escapeHtml(room.location)} · ${money(room.price)} / month</p></article>
+    `).join("") || "<p>No boarding house listings.</p>";
+    $("adminStudentList").innerHTML = users.map(user => `
+        <article><strong>${escapeHtml(user.name)}</strong><p>${escapeHtml(user.email)}</p></article>
+    `).join("") || "<p>No registered students.</p>";
+    $("adminBookingList").innerHTML = bookings.map(booking => `
+        <article>
+            <strong>${escapeHtml(booking.room)} · ${escapeHtml(booking.name)}</strong>
+            <p>${escapeHtml(booking.email)} · ${escapeHtml(booking.status)} · ${money(booking.amount)}</p>
             ${booking.status === "Pending" ? `
-                <button class="primary-button" onclick="approve(${Number(booking.id)})">Approve</button>
-                <button class="primary-button" onclick="reject(${Number(booking.id)})">Reject</button>` : ""}
-        `).join("") || "No bookings yet."}
-        <h3>Payments</h3>
-        ${payments.map(payment => `
-            <p>${escapeHtml(payment.name)} - ${money(payment.amount)} - ${escapeHtml(payment.status)}</p>
+                <button class="primary-button" type="button" data-action="approve" data-id="${Number(booking.id)}">Approve</button>
+                <button class="primary-button" type="button" data-action="reject" data-id="${Number(booking.id)}">Reject</button>` : ""}
+        </article>
+    `).join("") || "<p>No student bookings yet.</p>";
+    $("adminPaymentList").innerHTML = payments.map(payment => `
+        <article>
+            <strong>${escapeHtml(payment.name)} · ${money(payment.amount)}</strong>
+            <p>${escapeHtml(payment.method)} · Reference: ${escapeHtml(payment.reference)} · ${escapeHtml(payment.status)}</p>
             ${payment.status !== "Verified"
-                ? `<button class="primary-button" onclick="verify(${Number(payment.id)})">Verify Payment</button>` : ""}
-        `).join("") || "No payments yet."}
-        <button class="primary-button" onclick="logout()">Logout</button>`;
+                ? `<button class="primary-button" type="button" data-action="verify" data-id="${Number(payment.id)}">Verify Payment</button>` : ""}
+        </article>
+    `).join("") || "<p>No payment transactions yet.</p>";
 }
 
-$("closeDashboard").onclick = () => $("dashboardModal").classList.add("hidden");
+$("studentBookingList").addEventListener("click", event => {
+    const button = event.target.closest("[data-action='pay']");
+    if (button) pay(Number(button.dataset.id));
+});
+
+$("adminBookingList").addEventListener("click", event => {
+    const button = event.target.closest("[data-action]");
+    if (button) updateBooking(Number(button.dataset.id), button.dataset.action === "approve" ? "Approved" : "Rejected");
+});
+
+$("adminPaymentList").addEventListener("click", event => {
+    const button = event.target.closest("[data-action='verify']");
+    if (button) verify(Number(button.dataset.id));
+});
 
 $("bookRoomButton").onclick = async () => {
     if (!currentUser || currentUser.role !== "student") {
@@ -305,8 +357,8 @@ async function pay(id) {
     const booking = bookings.find(item => Number(item.id) === Number(id));
     if (!booking) return;
 
-    $("dashboardModal").classList.add("hidden");
     setActiveView("student");
+    window.history.pushState(null, "", "#payment");
     $("payment").scrollIntoView({ behavior: "smooth" });
     $("paymentBooking").innerHTML =
         `<option value="${Number(booking.id)}">${escapeHtml(booking.room)}</option>`;
@@ -330,7 +382,9 @@ $("paymentForm").onsubmit = async event => {
         });
         $("paymentForm").reset();
         message.textContent = "Payment submitted for verification!";
-        await refreshUserData();
+        await dashboard();
+        setActiveView("student");
+        window.history.pushState(null, "", "#payment");
     } catch (error) {
         message.textContent = error.message;
     }
@@ -403,8 +457,8 @@ async function logout() {
         bookings = [];
         payments = [];
         users = [];
-        $("dashboardModal").classList.add("hidden");
         $("accountButton").textContent = "Login";
+        setActiveView("rooms");
     }
     if (logoutError) showRequestError(logoutError);
 }
@@ -417,18 +471,25 @@ function showRequestError(error) {
 async function initialize() {
     rooms = await api("/rooms");
     displayRooms();
-    setActiveView(viewFromHash());
 
     if (localStorage.getItem("rentmateToken")) {
         try {
             currentUser = await api("/me");
             $("accountButton").textContent = "Dashboard";
-            await refreshUserData();
+            if (viewFromHash() === "student" || viewFromHash() === "admin") {
+                await dashboard();
+            } else {
+                await refreshUserData();
+                setActiveView(viewFromHash());
+            }
         } catch (error) {
             localStorage.removeItem("rentmateToken");
             if (!error.message.includes("session")) throw error;
             currentUser = null;
+            setActiveView("rooms");
         }
+    } else {
+        setActiveView(viewFromHash());
     }
 }
 

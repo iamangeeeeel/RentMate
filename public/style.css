@@ -424,8 +424,7 @@ button:hover {
 }
 
 #adminDashboard button,
-#studentDashboard button,
-#dashboardContent button {
+#studentDashboard button {
     padding: 9px 15px;
     border-radius: 7px;
     background: var(--primary);
@@ -747,7 +746,6 @@ body {
 #paymentForm button,
 #adminDashboard button,
 #studentDashboard button,
-#dashboardContent button,
 #accountContent button,
 #copyContact,
 #bookRoomButton {
@@ -774,7 +772,6 @@ body {
 #paymentForm button:hover,
 #adminDashboard button:hover,
 #studentDashboard button:hover,
-#dashboardContent button:hover,
 #accountContent button:hover,
 #copyContact:hover,
 #bookRoomButton:hover {
@@ -1155,8 +1152,7 @@ textarea {
 }
 
 #adminDashboard button,
-#studentDashboard button,
-#dashboardContent button {
+#studentDashboard button {
     min-height: 38px;
     margin: 5px 5px 5px 0;
     padding: 8px 13px;
